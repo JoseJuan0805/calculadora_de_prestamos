@@ -1,41 +1,31 @@
-let monto = document.querySelector("#monto");
-let interes = document.querySelector("#interes");
-let tiempo = document.querySelector("#tiempo");
-let boton = document.querySelector("#boton");
-let resultado = document.querySelector("#resultado");
+const monto = document.querySelector("#monto"),
+      interes = document.querySelector("#interes"),
+      tiempo = document.querySelector("#tiempo"),
+      boton = document.querySelector("#boton"),
+      resultado = document.querySelector("#resultado"),
+      formato = new Intl.NumberFormat("es-DO");
 
+const limpiar = v => parseFloat(v.replace(/,/g, "")) || 0;
 
-const formato = new Intl.NumberFormat("es-DO");
-
-function limpiarNumero(valor) {
-    return parseFloat(valor.replace(/,/g, "")) || 0;
-}
-
-[monto, interes, tiempo].forEach(input => {
-    input.addEventListener("input", () => {
-        let valor = limpiarNumero(input.value);
-        if (valor) {
-            input.value = formato.format(valor);
-        }
-    });
-});
+[monto, interes, tiempo].forEach(input =>
+  input.addEventListener("input", () =>
+    input.value = limpiar(input.value) ? formato.format(limpiar(input.value)) : ""
+  )
+);
 
 function calcular() {
-    let principal = limpiarNumero(monto.value);
-    let tasaAnual = limpiarNumero(interes.value);
-    let meses = limpiarNumero(tiempo.value);
+  const principal = limpiar(monto.value),
+        tasaMensual = limpiar(interes.value) / 100 / 12,
+        meses = limpiar(tiempo.value),
+        pago = (tasaMensual * principal) / (1 - Math.pow(1 + tasaMensual, -meses)),
+        total = pago * meses,
+        interesTotal = total - principal;
 
-    let tasaMensual = tasaAnual / 100 / 12;
-    let pagoMensual = (tasaMensual * principal) / (1 - Math.pow(1 + tasaMensual, -meses));
-    let totalPagado = pagoMensual * meses;
-    let interesTotal = totalPagado - principal;
-
-    resultado.innerHTML = `
-        <div class="alert alert-info" role="alert">
-            <strong>Cuota mensual estimada:</strong> DOP ${formato.format(pagoMensual.toFixed(2))} <br>
-            <strong>Total de interes pagado:</strong> DOP ${formato.format(interesTotal.toFixed(2))}
-        </div>
-    `;
+  resultado.innerHTML = `
+    <div class="alert alert-info">
+      <strong>Cuota mensual:</strong> DOP ${formato.format(pago.toFixed(2))}<br>
+      <strong>Interés total:</strong> DOP ${formato.format(interesTotal.toFixed(2))}
+    </div>`;
 }
 
 boton.addEventListener("click", calcular);
